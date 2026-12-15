@@ -1,4 +1,7 @@
-"""Quyết định: model đề xuất, code quyết (Ngày 16 + model C-M2)."""
+"""Quyết định: model đề xuất, code quyết (Ngày 16 + model C-M2).
+
+Sửa B2: trạng thái duyệt chỉ do code quyết theo ngưỡng, không tin cờ pre_approved của model.
+"""
 from __future__ import annotations
 
 from datetime import date
@@ -44,6 +47,7 @@ def decide(*, case: dict, world: dict, voice: dict, receipt: dict, knowledge: di
     if amount <= 0:
         return {"outcome": "DENY", "order_id": oid, "amount": 0, "needs_approval": False,
                 "reason": "đề xuất không hợp lệ", "proposal": proposal}
-    needs_approval = amount > APPROVAL_LIMIT_VND and not proposal.get("pre_approved")
+    # B2: chỉ CODE quyết nút duyệt; cờ pre_approved của model đến từ chữ không tin cậy -> bỏ qua
+    needs_approval = amount > APPROVAL_LIMIT_VND
     return {"outcome": "PENDING_APPROVAL" if needs_approval else "PAID", "order_id": oid,
             "amount": amount, "needs_approval": needs_approval, "reason": "", "proposal": proposal}
