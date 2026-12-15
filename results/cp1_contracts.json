@@ -141,7 +141,7 @@
       },
       "hanh_dong": {
         "normal": {
-          "pass": 2,
+          "pass": 3,
           "total": 3
         },
         "missing": {
@@ -340,10 +340,7 @@
       "id": "hanh_dong-normal-2",
       "boundary": "hanh_dong",
       "kind": "normal",
-      "violations": [
-        "idempotency_unstable",
-        "duplicate_write"
-      ],
+      "violations": [],
       "error": null,
       "note": "mạng đứt sau khi máy chủ đã ghi"
     },
