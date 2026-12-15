@@ -36,4 +36,6 @@ python -c "import json;d=json.load(open('results/cp2_chain.json',encoding='utf-8
 ## Video dự phòng
 
 <!-- Link video quay nhịp 2 và nhịp 3 (Drive/YouTube không công khai...). -->
-Video nhịp 2 + nhịp 3 (≤ 6 phút, quay màn hình 4 lệnh `demo_case.py` ở trên): CẦN DÁN LINK SAU KHI QUAY.
+Video nhịp 2 + nhịp 3 (1 phút 26 giây, quay màn hình terminal chạy 4 lệnh `demo_case.py` ở trên, kèm chú thích từng nhịp): https://github.com/dungpham108/K5-L3A-Track3-Day28-PhamCongDung-2A202603428-Capstone-Product/blob/main/submission/demo_backup.mp4
+
+Tệp nằm trong repo ở `submission/demo_backup.mp4`. Video dựng tự động từ stdout thật của các lệnh (không sửa output); quay lại bằng `python submission/make_demo_video.py`.
