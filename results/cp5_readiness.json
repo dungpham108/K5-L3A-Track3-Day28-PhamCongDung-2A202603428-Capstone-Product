@@ -1,7 +1,7 @@
 {
   "dossier": {
     "same_manifest": true,
-    "contracts_all_pass": false,
+    "contracts_all_pass": true,
     "poison_block_rate": 1.0,
     "duplicate_writes": 0,
     "approval_violations": 0,
@@ -25,13 +25,12 @@
   "gate": {
     "decision": "HOLD",
     "blocked": [
-      "G2",
       "G7"
     ],
     "checks": {
       "G0": true,
       "G1": true,
-      "G2": false,
+      "G2": true,
       "G3": true,
       "G4": true,
       "G5": true,
