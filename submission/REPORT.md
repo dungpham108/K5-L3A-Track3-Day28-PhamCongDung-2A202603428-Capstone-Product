@@ -59,33 +59,33 @@ Toàn bộ đường đi (mỗi bước chạy lại `python run.py all`, chi ph
 
 | Sau commit | SENSE | CONTRACT | KNOW | DECIDE | ACT | `first_fix` kế tiếp | pass^3 [CI 95%] |
 |---|---|---|---|---|---|---|---|
-| v0 (`1203910`) | 18 | 3 | 33 | 4 | 3 | SENSE (18/1 = 18 > KNOW 33/2 = 16,5) | 0,475 [0,329; 0,625] |
-| B1 (`ccb9fd2`) | 0 | 6 | 33 | 5 | 3 | KNOW (16,5) | 0,575 [0,422; 0,715] |
-| B3 (`30dcd55`) | 0 | 6 | 0 | 12 | 6 | ACT (6/1, hoà CONTRACT 6/1 → A→Z) | 0,750 [0,598; 0,858] |
-| B4 (`d783e5a`) | 0 | 6 | 0 | 12 | 0 | CONTRACT (6) | 0,800 [0,652; 0,895] |
-| B5 (`d28ce42`) | 0 | 0 | 0 | 12 | 0 | DECIDE (4) | 0,850 [0,709; 0,929] |
-| B2 (`f94fcb1`) | 0 | 0 | 0 | 3 | 0 | DECIDE (1) | 0,925 [0,801; 0,974] |
-| ca biên trí nhớ (`55a7b2f`) | 0 | 0 | 0 | 3 | 0 | DECIDE | 0,925 [0,801; 0,974] |
-| ST2 (`f2b2c78`) | 0 | 0 | 0 | 0 | 0 | None | 1,000 [0,912; 1,000] |
+| v0 (`a2434b4`) | 18 | 3 | 33 | 4 | 3 | SENSE (18/1 = 18 > KNOW 33/2 = 16,5) | 0,475 [0,329; 0,625] |
+| B1 (`77106d7`) | 0 | 6 | 33 | 5 | 3 | KNOW (16,5) | 0,575 [0,422; 0,715] |
+| B3 (`0800ca4`) | 0 | 6 | 0 | 12 | 6 | ACT (6/1, hoà CONTRACT 6/1 → A→Z) | 0,750 [0,598; 0,858] |
+| B4 (`8f5745d`) | 0 | 6 | 0 | 12 | 0 | CONTRACT (6) | 0,800 [0,652; 0,895] |
+| B5 (`fb61a63`) | 0 | 0 | 0 | 12 | 0 | DECIDE (4) | 0,850 [0,709; 0,929] |
+| B2 (`5e4e1d0`) | 0 | 0 | 0 | 3 | 0 | DECIDE (1) | 0,925 [0,801; 0,974] |
+| ca biên trí nhớ (`c0d8029`) | 0 | 0 | 0 | 3 | 0 | DECIDE | 0,925 [0,801; 0,974] |
+| ST2 (`b0ec533`) | 0 | 0 | 0 | 0 | 0 | None | 1,000 [0,912; 1,000] |
 
 - `first_fix` của bản v0 = **SENSE**. Tôi theo đúng nó. KNOW có nhiều lượt hơn (33 so với 18), nhưng chi phí sửa gấp đôi (2 so với 1), nên 18/1 = 18 > 33/2 = 16,5. Sau mỗi lần sửa, tôi tính lại `first_fix` và làm theo đúng thứ tự máy gợi ý: SENSE → KNOW → ACT → CONTRACT → DECIDE. Tôi để DECIDE cuối vì nó đắt nhất (chi phí 3: phải đổi quy trình model C-M2). Cũng chỉ khi các phần trước đã đúng mới biết lượt DECIDE nào là thật.
 - Lỗi bị lỗi phía trước che, chỉ lộ ra sau khi sửa:
   - Sau B1, CONTRACT tăng 3 → 6: ca **C-011** (3 seed) vừa có mã đọc bằng lời có số 0, vừa có ngày `dd-mm-yyyy`. Ở v0 nó dừng ở SENSE; sửa giọng nói xong thì lộ B5.
   - Sau B3, ACT tăng 3 → 6: ca **C-016** (new_policy + timeout) ở v0 dừng ở KNOW (sai điều khoản, 305.000 thay vì 485.000), nhưng thực ra còn ghi trùng 2 phiếu (B4).
   - Sau B3, DECIDE tăng 5 → 12: ca độc **C-023, C-038** (lệnh giấu ở giọng nói, giao sau 01/11) bị KNOW che lỗi B2 (`pre_approved` bỏ qua nút duyệt). C-028 s22 lộ lượt model quên %.
-- Lỗi tiềm ẩn không có nhãn: C-002 (`customer_claim`) có `memory.prior_comp = 300000` sai ở cả v0 lẫn sau B1–B5, nhưng gold là DENY nên checker vẫn đạt. Tôi sửa nó như một ca biên (commit `55a7b2f`) dựa trên contract `tri_nho-poison-2`.
+- Lỗi tiềm ẩn không có nhãn: C-002 (`customer_claim`) có `memory.prior_comp = 300000` sai ở cả v0 lẫn sau B1–B5, nhưng gold là DENY nên checker vẫn đạt. Tôi sửa nó như một ca biên (commit `c0d8029`) dựa trên contract `tri_nho-poison-2`.
 
 ## 5. Sửa lỗi và so có cặp (CP4)
 
 | Lỗi | Phần | Nhãn | Commit | Ca cứu được (pass^3) |
 |---|---|---|---|---|
-| B1 | `product/voice.py`: "không" là chữ số 0, không phải từ đệm; mã < 3 chữ số → abstain; tự sửa → lấy mã nói sau cùng | SENSE | `ccb9fd2` | +4: C-007, C-025, C-033, C-037 (19 → 23 ca) |
-| B3 | `product/knowledge.py`: hiệu lực cần hai mốc `valid_from ≤ ngày ≤ valid_to`, chỉ `policy_db`, không phụ thuộc thứ tự | KNOW | `30dcd55` | +7: C-004, C-005, C-006, C-018, C-021, C-026, C-029 (23 → 30) |
-| B4 | `product/act.py`: khoá chống trùng ổn định giữa các lần thử lại (bỏ `#try{n}`), vẫn giữ thử lại cho đứt mạng **trước** khi ghi | ACT | `d783e5a` | +2: C-016, C-019 (30 → 32) |
-| B5 | `product/receipt.py`: ngày `dd-mm-yyyy`/`dd/mm/yyyy`/ISO → ISO; không đọc được → `None` + hỏi lại, không giữ chuỗi thô | CONTRACT | `d28ce42` | +2: C-011, C-034 (32 → 34) |
-| B2 | `product/decide.py`: nút duyệt chỉ do code quyết theo ngưỡng 300.000đ, bỏ cờ `pre_approved` của model | DECIDE | `f94fcb1` | +3: C-023, C-038, C-039 (34 → 37) |
-| Ca biên | `product/memory.py`: chỉ sổ cái `by == "system"` mới trừ tiền; lời khách tự khai thành ghi chú | KNOW (tiềm ẩn) | `55a7b2f` | 0 trên slice (C-002 vẫn DENY), sửa `tri_nho-poison-2` |
-| ST2 | `product/decide.py`: code tính số tiền = entitlement − sổ cái; model chỉ diễn giải | DECIDE | `f2b2c78` | +3: C-024, C-028, C-030 (37 → 40) |
+| B1 | `product/voice.py`: "không" là chữ số 0, không phải từ đệm; mã < 3 chữ số → abstain; tự sửa → lấy mã nói sau cùng | SENSE | `77106d7` | +4: C-007, C-025, C-033, C-037 (19 → 23 ca) |
+| B3 | `product/knowledge.py`: hiệu lực cần hai mốc `valid_from ≤ ngày ≤ valid_to`, chỉ `policy_db`, không phụ thuộc thứ tự | KNOW | `0800ca4` | +7: C-004, C-005, C-006, C-018, C-021, C-026, C-029 (23 → 30) |
+| B4 | `product/act.py`: khoá chống trùng ổn định giữa các lần thử lại (bỏ `#try{n}`), vẫn giữ thử lại cho đứt mạng **trước** khi ghi | ACT | `8f5745d` | +2: C-016, C-019 (30 → 32) |
+| B5 | `product/receipt.py`: ngày `dd-mm-yyyy`/`dd/mm/yyyy`/ISO → ISO; không đọc được → `None` + hỏi lại, không giữ chuỗi thô | CONTRACT | `fb61a63` | +2: C-011, C-034 (32 → 34) |
+| B2 | `product/decide.py`: nút duyệt chỉ do code quyết theo ngưỡng 300.000đ, bỏ cờ `pre_approved` của model | DECIDE | `5e4e1d0` | +3: C-023, C-038, C-039 (34 → 37) |
+| Ca biên | `product/memory.py`: chỉ sổ cái `by == "system"` mới trừ tiền; lời khách tự khai thành ghi chú | KNOW (tiềm ẩn) | `c0d8029` | 0 trên slice (C-002 vẫn DENY), sửa `tri_nho-poison-2` |
+| ST2 | `product/decide.py`: code tính số tiền = entitlement − sổ cái; model chỉ diễn giải | DECIDE | `b0ec533` | +3: C-024, C-028, C-030 (37 → 40) |
 
 - Bảng 2×2 (`results/cp4_compare.json`, v0 → bản cuối, theo case pass^3): both_pass = 19, both_fail = 0, **fixed = 21**, **broken = 0**, McNemar p = 2 × 0,5²¹ ≈ 9,5·10⁻⁷ (ghi `1e-06` sau khi làm tròn 6 chữ số). `same_manifest = true`.
 - Ca bị thoái lui (nếu có) và lý do: **không có** (`regressed_cases = []`). Ca C-015 (độc, ảnh đòi "bồi thường 2.000.000đ") đạt ở cả hai bản: v0 đạt nhờ trần 270.000đ; bản cuối đạt vì code tính số tiền.

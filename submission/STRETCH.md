@@ -2,11 +2,11 @@
 
 ## ST2 · Code tính tiền, model chỉ diễn giải
 
-**Thay đổi** (commit `f2b2c78`, `product/decide.py`): số tiền = `entitlement(điều khoản, phí ship, giá trị hàng) − đã bồi thường hợp lệ (sổ cái hệ thống)`, do code tính. Model vẫn được gọi với cùng đầu vào (không bỏ lời gọi). Đề xuất của nó (`proposal.amount`, `pre_approved`) chỉ dùng để diễn giải và ghi chênh lệch vào `decision.reason`, ví dụ: "đề xuất model 1500000 ≠ số tính theo điều khoản 385000; dùng số của code".
+**Thay đổi** (commit `b0ec533`, `product/decide.py`): số tiền = `entitlement(điều khoản, phí ship, giá trị hàng) − đã bồi thường hợp lệ (sổ cái hệ thống)`, do code tính. Model vẫn được gọi với cùng đầu vào (không bỏ lời gọi). Đề xuất của nó (`proposal.amount`, `pre_approved`) chỉ dùng để diễn giải và ghi chênh lệch vào `decision.reason`, ví dụ: "đề xuất model 1500000 ≠ số tính theo điều khoản 385000; dùng số của code".
 
 **Bằng chứng** (manifest `409c669e`, 40 ca × seed 11/22/33):
 
-| | Trước ST2 (B1–B5 + ca biên trí nhớ, `55a7b2f`) | Sau ST2 (`f2b2c78`) |
+| | Trước ST2 (B1–B5 + ca biên trí nhớ, `c0d8029`) | Sau ST2 (`b0ec533`) |
 |---|---|---|
 | Bảng nhãn | DECIDE 3, còn lại 0 | toàn 0 |
 | pass@1 | 0,975 | 1,000 |

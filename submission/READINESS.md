@@ -35,7 +35,7 @@
 
 <!-- Các bước quay về bản trước, ai bấm, mất bao lâu, đã diễn tập chưa (N23). -->
 1. **Phát hiện:** chạy lại `python run.py all` trên manifest `409c669e`. Nếu cổng ra `ROLLBACK` (broken > fixed và McNemar p < 0,05), hoặc `duplicate_writes > 0`, hoặc `approval_violations > 0`, thì quay lại ngay, không chờ họp.
-2. **Quay về:** `git checkout quyloi-d28 -- product/` (bản v0 đã đo) hoặc `git revert <commit lỗi>` để chỉ gỡ một lần sửa. Mỗi lỗi B1–B5/ST2 là một commit riêng (`ccb9fd2`, `30dcd55`, `d783e5a`, `d28ce42`, `f94fcb1`, `55a7b2f`, `f2b2c78`), nên có thể gỡ từng phần.
+2. **Quay về:** `git checkout quyloi-d28 -- product/` (bản v0 đã đo) hoặc `git revert <commit lỗi>` để chỉ gỡ một lần sửa. Mỗi lỗi B1–B5/ST2 là một commit riêng (`77106d7`, `0800ca4`, `8f5745d`, `fb61a63`, `5e4e1d0`, `c0d8029`, `b0ec533`), nên có thể gỡ từng phần.
 3. **Xác nhận:** chạy `python run.py all`, kiểm `results/cp2_chain.json` có cùng `manifest_sha256` và pass^3 về đúng số của bản đích (v0 = 0,475).
 4. **Người bấm:** Phạm Công Dũng (làm cá nhân, kiêm P4/P5). Người dự phòng: coach lớp.
 5. **Thời gian và diễn tập:** đã diễn tập ngày 2026-12-15 trên một git worktree tách riêng. Lệnh checkout + chạy lại toàn bộ `run.py all` mất < 1 giây trên máy lab; pass^3 về 0,475 và manifest `409c669e` khớp. Tính cả đọc cảnh báo và commit, mục tiêu là < 5 phút.
