@@ -1,0 +1,89 @@
+diff --git a/src/agents/tools/campus_client.py b/src/agents/tools/campus_client.py
+index 768069c..0e45311 100644
+--- a/src/agents/tools/campus_client.py
++++ b/src/agents/tools/campus_client.py
+@@ -184,13 +184,21 @@ class CampusServiceClient:
+         params: dict[str, Any] | None = None,
+         json_body: dict[str, Any] | None = None,
+         user_ctx: dict[str, Any] | None = None,
++        idempotency_key: str | None = None,
+     ) -> Any | None:
+-        """Gửi HTTP request tới microservice; trả về `None` nếu cần chuyển sang offline fallback."""
++        """Gửi HTTP request tới microservice; trả về `None` nếu cần chuyển sang offline fallback.
++
++        Request ghi (POST/PUT/PATCH/DELETE) phải mang `idempotency_key` ổn định qua mọi lần thử lại,
++        để mạng đứt SAU khi máy chủ đã ghi thì lần thử lại không tạo bản ghi thứ hai.
++        """
+         if not self._should_try_live_http():
+             return None
+ 
+         url = f"{base_url}{path}"
+         headers = build_microservice_auth_headers(user_ctx)
++        is_write = method.upper() in ("POST", "PUT", "PATCH", "DELETE")
++        if is_write and idempotency_key:
++            headers["Idempotency-Key"] = idempotency_key
+         try:
+             with httpx.Client(timeout=self.timeout_seconds, transport=self._transport) as client:
+                 resp = client.request(
+@@ -202,6 +210,12 @@ class CampusServiceClient:
+                 )
+         except httpx.RequestError as exc:
+             logger.warning("%s chưa phản hồi tại %s (%s).", service_name, url, exc.__class__.__name__)
++            if is_write and isinstance(exc, httpx.TimeoutException):
++                # Mất trả lời không có nghĩa là chưa ghi: KHÔNG được báo "chưa có thay đổi nào".
++                raise CampusServiceError(
++                    service_name, 504,
++                    "Không nhận được trả lời; CHƯA RÕ đã ghi hay chưa. Chỉ thử lại với cùng Idempotency-Key.",
++                ) from exc
+             return self._unavailable(service_name, 503)
+ 
+         if resp.status_code in (200, 201):
+diff --git a/src/rag/retriever.py b/src/rag/retriever.py
+index 92633a7..25ad9e8 100644
+--- a/src/rag/retriever.py
++++ b/src/rag/retriever.py
+@@ -202,10 +202,27 @@ class HybridRetriever:
+     def filter_by_visibility(
+         self,
+         allowed_visibilities: list[str] | set[str],
++        *,
++        as_of: str | None = None,
++        trusted_document_ids: set[str] | None = None,
+     ) -> list[DocumentChunk]:
+-        """Lọc bắt buộc TRƯỚC khi tìm: loại bỏ đoạn `superseded` và đoạn không khớp `visibility`."""
++        """Lọc bắt buộc TRƯỚC khi tìm: quyền `visibility`, nguồn sự thật và hiệu lực theo ngày.
++
++        - `trusted_document_ids`: chỉ giữ tài liệu có trong `manifest.json` (tệp lạ thả vào thư mục không phải nguồn sự thật).
++        - `as_of` (ISO): chỉ giữ đoạn có `effective_from <= as_of`; một phiên bản chỉ bị coi là `superseded`
++          khi đã có phiên bản mới hơn CÙNG `document_id` có hiệu lực tại `as_of` (thay cho cờ tĩnh lúc nạp).
++        """
+         allowed_set = set(allowed_visibilities)
+-        return [chunk for chunk in self.chunks if (not chunk.superseded) and bool(set(chunk.visibility) & allowed_set)]
++        pool = [c for c in self.chunks if bool(set(c.visibility) & allowed_set)]
++        if trusted_document_ids is not None:
++            pool = [c for c in pool if c.document_id in trusted_document_ids]
++        if as_of is None:
++            return [c for c in pool if not c.superseded]
++        live = [c for c in pool if c.effective_from <= as_of]
++        newest: dict[str, str] = {}
++        for c in live:
++            newest[c.document_id] = max(newest.get(c.document_id, ""), c.effective_from)
++        return [c for c in live if c.effective_from == newest[c.document_id]]
+ 
+     def _compute_bm25_score(self, query_tokens: list[str], chunk_id: str, total_docs: int) -> float:
+         doc_tokens = self._chunk_tokens.get(chunk_id, [])
+@@ -234,9 +251,13 @@ class HybridRetriever:
+         preferred_categories: list[str] | None = None,
+         preferred_program_levels: list[str] | None = None,
+         top_k: int = 8,
++        as_of: str | None = None,
++        trusted_document_ids: set[str] | None = None,
+     ) -> list[ScoredChunk]:
+         """Chạy Multi-Query Hybrid Search (Vector + BM25/FTS + RRF k=60 + Metadata Boost) trên tập tài liệu hợp lệ."""
+-        permitted_chunks = self.filter_by_visibility(allowed_visibilities)
++        permitted_chunks = self.filter_by_visibility(
++            allowed_visibilities, as_of=as_of, trusted_document_ids=trusted_document_ids
++        )
+         if not permitted_chunks:
+             return []
+ 
