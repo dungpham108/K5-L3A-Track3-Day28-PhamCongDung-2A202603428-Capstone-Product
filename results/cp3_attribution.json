@@ -29,15 +29,11 @@
       "SENSE": 0,
       "CONTRACT": 0,
       "KNOW": 0,
-      "DECIDE": 3,
+      "DECIDE": 0,
       "ACT": 0
     },
-    "by_kind": {
-      "normal": {
-        "DECIDE": 3
-      }
-    },
-    "first_fix": "DECIDE"
+    "by_kind": {},
+    "first_fix": null
   },
   "fix_cost": {
     "CHECKER": 2,
