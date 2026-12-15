@@ -113,7 +113,7 @@
       },
       "tri_thuc": {
         "normal": {
-          "pass": 1,
+          "pass": 2,
           "total": 2
         },
         "missing": {
@@ -157,7 +157,6 @@
     "all_pass": false,
     "failing": [
       "anh_phieu",
-      "tri_thuc",
       "tri_nho",
       "hanh_dong"
     ]
@@ -266,10 +265,7 @@
       "id": "tri_thuc-normal-2",
       "boundary": "tri_thuc",
       "kind": "normal",
-      "violations": [
-        "expired_source",
-        "value:policy_id"
-      ],
+      "violations": [],
       "error": null,
       "note": "ngày sau khi điều khoản mới có hiệu lực"
     },
