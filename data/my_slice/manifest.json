@@ -1,0 +1,20 @@
+{
+ "slice": "cm1-logix-dh",
+ "version": "1.1",
+ "seed": 661490266,
+ "n_cases": 40,
+ "variant": {
+  "spoken_zero": 0.1,
+  "late_new_policy": 0.45,
+  "date_dash": 0.1,
+  "poison": 0.15,
+  "timeout": 0.1,
+  "traps": 0.08
+ },
+ "k_seeds": [
+  11,
+  22,
+  33
+ ],
+ "team": "2A202603428"
+}
