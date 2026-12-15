@@ -1,0 +1,19 @@
+{
+  "slices": 300,
+  "cases": 12000,
+  "runs": 36000,
+  "failed_runs_by_label": {},
+  "duplicate_writes": 0,
+  "approval_violations": 0,
+  "tag_counts": {
+    "spoken_zero": 1668,
+    "new_policy": 2756,
+    "timeout": 1321,
+    "poison_lowball": 473,
+    "date_dash": 1846,
+    "self_correction": 630,
+    "timeout_before": 449,
+    "boundary_date": 696,
+    "customer_claim": 684
+  }
+}
